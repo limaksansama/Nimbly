@@ -9,6 +9,12 @@ android/.gradle/
 android/build/
 android/app/build/
 local.properties
+.gradle/
+.kotlin/
+build/
+app/build/
+.build-outputs/
+out/
 
 # local odds and ends
 .DS_Store
