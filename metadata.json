@@ -1,0 +1,8 @@
+{
+  "name": "Nimbly",
+  "description": "Offline digital character folio, hero builder, exploding dice roller, and v2.0.2 rules compendium for the Nimble tabletop RPG.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

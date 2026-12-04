@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Nimbly" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/folio_bg</item>
+    </style>
+    <color name="folio_bg">#E8DDC4</color>
+</resources>

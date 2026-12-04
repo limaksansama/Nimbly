@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent !important;
+  }
+  #dice3d-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  #dice3d-canvas canvas {
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+    background: transparent !important;
+  }
+</style>
+</head>
+<body>
+<div id="dice3d-canvas"></div>
+<script type="module">
+  import DiceBox from "./dice-box/dice-box.es.min.js";
+
+  const INIT_TIMEOUT_MS = 18000;
+  const ROLL_TIMEOUT_MS = 8500;
+
+  let box = null;
+  let initPromise = null;
+  let ready = false;
+  let failed = false;
+  let activeRollId = null;
+  let rollTimer = null;
+  let pollTimer = null;
+  let themeColor = "#9e2f1c";
+
+  function notifyBridge(fnName, ...args) {
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge[fnName] === "function") {
+        window.AndroidBridge[fnName](...args);
+      }
+    } catch (_) {}
+  }
+
+  function hasWebGL() {
+    try {
+      const c = document.createElement("canvas");
+      return !!(c.getContext("webgl2") || c.getContext("webgl"));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function buildConfig(offscreen, onComplete) {
+    return {
+      assetPath: "/assets/dice-box/assets/",
+      origin: location.origin,
+      theme: "default",
+      themeColor: themeColor,
+      scale: 7,
+      offscreen: offscreen,
+      shadowTransparency: 0.72,
+      lightIntensity: 1.05,
+      onRollComplete: onComplete
+    };
+  }
+
+  function extractDicePayload(results) {
+    const items = [];
+    if (!Array.isArray(results)) return items;
+    for (const g of results) {
+      const gSides = parseSides(g.sides);
+      const rolls = Array.isArray(g.rolls) ? g.rolls : [];
+      if (gSides === 100 && typeof g.value === "number" && g.value > 0) {
+        items.push({ sides: 100, value: g.value });
+        continue;
+      }
+      for (const r of rolls) {
+        const s = parseSides(r.sides || g.sides);
+        if (typeof r.value === "number" && r.value > 0) {
+          items.push({ sides: s || gSides || 20, value: r.value });
+        }
+      }
+    }
+    return items;
+  }
+
+  function parseSides(raw) {
+    if (typeof raw === "number") return raw;
+    if (typeof raw === "string") {
+      const m = raw.match(/\d+/);
+      if (m) return parseInt(m[0], 10);
+    }
+    return 0;
+  }
+
+  function finishActiveRoll(results) {
+    if (!activeRollId) return;
+    const rollId = activeRollId;
+    activeRollId = null;
+    clearTimeout(rollTimer);
+    clearInterval(pollTimer);
+    const items = extractDicePayload(results);
+    if (!items.length) {
+      notifyBridge("onRollFailed", rollId, "empty-results");
+      return;
+    }
+    notifyBridge("onRollSettled", rollId, JSON.stringify(items));
+  }
+
+  async function initWithMode(offscreen) {
+    const wrap = document.getElementById("dice3d-canvas");
+    wrap.innerHTML = "";
+    const instance = new DiceBox("#dice3d-canvas", buildConfig(offscreen, (res) => {
+      finishActiveRoll(res);
+    }));
+    await instance.init();
+    if (!wrap.querySelector("canvas")) {
+      throw new Error("webgl-unavailable");
+    }
+    return instance;
+  }
+
+  async function ensureInit() {
+    if (failed) return false;
+    if (ready && box) return true;
+    if (!hasWebGL()) {
+      failed = true;
+      return false;
+    }
+    if (!initPromise) {
+      initPromise = (async () => {
+        try {
+          box = await Promise.race([
+            initWithMode(true),
+            new Promise((_, rej) => setTimeout(() => rej(new Error("init-timeout")), INIT_TIMEOUT_MS))
+          ]);
+        } catch (err) {
+          // Retry onscreen mode in case WebGL OffscreenCanvas worker failed on this device
+          box = await Promise.race([
+            initWithMode(false),
+            new Promise((_, rej) => setTimeout(() => rej(new Error("onscreen-timeout")), INIT_TIMEOUT_MS))
+          ]);
+        }
+        ready = true;
+        notifyBridge("onEngineReady");
+        return true;
+      })().catch((err) => {
+        failed = true;
+        ready = false;
+        initPromise = null;
+        notifyBridge("onEngineError", String(err && err.message ? err.message : err));
+        return false;
+      });
+    }
+    return initPromise;
+  }
+
+  function startPoll(rollId) {
+    clearInterval(pollTimer);
+    let tries = 0;
+    pollTimer = setInterval(() => {
+      tries++;
+      if (activeRollId !== rollId) {
+        clearInterval(pollTimer);
+        return;
+      }
+      let res = null;
+      try {
+        res = box && box.getRollResults ? box.getRollResults() : null;
+      } catch (_) {
+        res = null;
+      }
+      const settled = Array.isArray(res) && res.length > 0 && res.every((g) => {
+        const gSides = parseSides(g.sides);
+        if (gSides === 100 && typeof g.value === "number" && g.value > 0) {
+          return true;
+        }
+        const rolls = Array.isArray(g.rolls) ? g.rolls : [];
+        return rolls.length > 0 && rolls.every((r) => typeof r.value === "number" && (gSides === 100 ? r.value >= 0 : r.value > 0));
+      });
+      if (settled) {
+        finishActiveRoll(res);
+      } else if (tries > 68) {
+        clearInterval(pollTimer);
+      }
+    }, 120);
+  }
+
+  window.AndroidDiceBridge = {
+    prewarm() {
+      ensureInit();
+    },
+    setThemeColor(hex) {
+      if (hex) themeColor = hex;
+      try {
+        if (box && typeof box.updateConfig === "function") {
+          box.updateConfig({ themeColor: themeColor });
+        }
+      } catch (_) {}
+    },
+    clearDice() {
+      activeRollId = null;
+      clearTimeout(rollTimer);
+      clearInterval(pollTimer);
+      try {
+        if (box && typeof box.clear === "function") box.clear();
+      } catch (_) {}
+    },
+    async rollNotation(rollId, notationListJson, hexColor) {
+      if (hexColor) themeColor = hexColor;
+      const ok = await ensureInit();
+      if (!ok || !box) {
+        notifyBridge("onRollFailed", rollId, "unavailable");
+        return;
+      }
+      try {
+        if (activeRollId && activeRollId !== rollId) {
+          clearTimeout(rollTimer);
+          clearInterval(pollTimer);
+        }
+        activeRollId = rollId;
+        rollTimer = setTimeout(() => {
+          if (activeRollId === rollId) {
+            activeRollId = null;
+            clearInterval(pollTimer);
+            notifyBridge("onRollFailed", rollId, "timeout");
+          }
+        }, ROLL_TIMEOUT_MS);
+
+        let parsed = notationListJson;
+        try {
+          parsed = JSON.parse(notationListJson);
+        } catch (_) {}
+
+        if (typeof box.updateConfig === "function") {
+          box.updateConfig({ themeColor: themeColor });
+        }
+        box.roll(parsed, { themeColor: themeColor });
+        startPoll(rollId);
+      } catch (err) {
+        activeRollId = null;
+        clearTimeout(rollTimer);
+        clearInterval(pollTimer);
+        notifyBridge("onRollFailed", rollId, String(err && err.message ? err.message : err));
+      }
+    }
+  };
+
+  // Pre-warm immediately once DOM loads
+  ensureInit();
+</script>
+</body>
+</html>
