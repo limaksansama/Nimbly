@@ -35,9 +35,11 @@ jobs:
 
       # The runner would otherwise mint a fresh debug key every run, and a new
       # key means the next APK refuses to install over the previous one (and a
-      # reinstall wipes the heroes kept in localStorage).
-      - name: Keep the signing key between builds
-        uses: actions/cache@v4
+      # reinstall wipes the heroes kept in localStorage). Restore and save are
+      # explicit: the implicit post-job save of actions/cache never fired here.
+      - name: Restore the signing key
+        id: keystore
+        uses: actions/cache/restore@v4
         with:
           path: ~/.android/debug.keystore
           key: android-debug-keystore-v1
@@ -50,6 +52,13 @@ jobs:
           NIMBLY_VERSION_CODE: ${{ github.run_number }}
           NIMBLY_VERSION_NAME: 1.0.${{ github.run_number }}
         run: gradle -p android --no-daemon --stacktrace assembleDebug
+
+      - name: Save the signing key
+        if: steps.keystore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v1
 
       - name: Name the APK
         run: |
