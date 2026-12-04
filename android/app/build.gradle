@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.nimbly.folio'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.nimbly.folio'
+        minSdk 23
+        targetSdk 34
+        versionCode (System.getenv('NIMBLY_VERSION_CODE') ?: '1').toInteger()
+        versionName System.getenv('NIMBLY_VERSION_NAME') ?: '1.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
+
+// The web app is not duplicated in the repository: sync-assets.sh copies it
+// here before the build (the workflow calls it, and so should you).
+tasks.register('checkWebAssets') {
+    doFirst {
+        if (!file('src/main/assets/index.html').exists()) {
+            throw new GradleException(
+                "No web assets in android/app/src/main/assets. " +
+                "Run ./android/sync-assets.sh from the repository root first.")
+        }
+    }
+}
+
+tasks.named('preBuild') {
+    dependsOn 'checkWebAssets'
+}
