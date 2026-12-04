@@ -2,6 +2,12 @@ plugins {
     id 'com.android.application'
 }
 
+// Resolved before the android block on purpose: in Groovy `versionCode (expr)`
+// with a space is a method call, so `(expr).toInteger()` inline reads as the
+// return value of versionCode (void) and fails with "Value is null".
+def appVersionCode = (System.getenv('NIMBLY_VERSION_CODE') ?: '1').toInteger()
+def appVersionName = System.getenv('NIMBLY_VERSION_NAME') ?: '1.0'
+
 android {
     namespace 'com.nimbly.folio'
     compileSdk 34
@@ -10,8 +16,8 @@ android {
         applicationId 'com.nimbly.folio'
         minSdk 23
         targetSdk 34
-        versionCode (System.getenv('NIMBLY_VERSION_CODE') ?: '1').toInteger()
-        versionName System.getenv('NIMBLY_VERSION_NAME') ?: '1.0'
+        versionCode appVersionCode
+        versionName appVersionName
     }
 
     buildTypes {
