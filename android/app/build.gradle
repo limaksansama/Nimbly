@@ -20,6 +20,18 @@ android {
         versionName appVersionName
     }
 
+    // The debug build is signed with a key kept in the repository's workspace
+    // (android/.keystore, git-ignored), so successive APKs share a signature
+    // and install over each other. sync-assets.sh creates the key if missing.
+    signingConfigs {
+        debug {
+            storeFile file(System.getenv('NIMBLY_KEYSTORE') ?: "${rootProject.projectDir}/.keystore/nimbly.jks")
+            storePassword System.getenv('NIMBLY_STORE_PASSWORD') ?: 'nimbly'
+            keyAlias System.getenv('NIMBLY_KEY_ALIAS') ?: 'nimbly'
+            keyPassword System.getenv('NIMBLY_KEY_PASSWORD') ?: 'nimbly'
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
