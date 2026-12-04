@@ -474,13 +474,21 @@ window.NC = (function () {
       for (let i = 0; i < count; i++) slots.push({ role, sides, sign: sign == null ? 1 : sign });
     };
     add("primary", first.sides, 1 + Math.abs(net));
-    add("crit", first.sides, 2); // spares for an exploding crit
     add("rest", first.sides, Math.max(0, first.n - 1), first.sign);
     t.dice.slice(1).forEach((dd) => add("rest", dd.sides, dd.n, dd.sign));
-    if (opts.vicious) t.dice.forEach((dd) => add("vicious", dd.sides, dd.n, dd.sign));
     const plan = makePlan(slots);
     plan.terms = t;
     plan.net = net;
+    /* Dice whose values only matter once the primary die is read — spares for
+       an exploding crit, and Vicious dice (which only count on a crit) — are
+       appended after the plan is built, so they are not part of the throw.
+       A 1d12 must send one die to the table, not three; if the primary die
+       does crit, these slots fall back to the ordinary random chain. */
+    const defer = (role, sides, count, sign) => {
+      for (let i = 0; i < count; i++) plan.slots.push({ role, sides, sign: sign == null ? 1 : sign });
+    };
+    defer("crit", first.sides, 2);
+    if (opts.vicious) t.dice.forEach((dd) => defer("vicious", dd.sides, dd.n, dd.sign));
     return plan;
   }
 
