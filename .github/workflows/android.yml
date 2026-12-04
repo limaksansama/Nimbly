@@ -33,16 +33,15 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      # The runner would otherwise mint a fresh debug key every run, and a new
-      # key means the next APK refuses to install over the previous one (and a
-      # reinstall wipes the heroes kept in localStorage). Restore and save are
-      # explicit: the implicit post-job save of actions/cache never fired here.
+      # One signing key for every build: a fresh key makes the next APK refuse
+      # to install over the previous one, and a reinstall wipes the heroes kept
+      # in localStorage. sync-assets.sh creates the key when the cache is cold.
       - name: Restore the signing key
         id: keystore
         uses: actions/cache/restore@v4
         with:
-          path: ~/.android/debug.keystore
-          key: android-debug-keystore-v1
+          path: android/.keystore
+          key: android-signing-key-v1
 
       - name: Package the web app into the APK
         run: ./android/sync-assets.sh
@@ -57,8 +56,8 @@ jobs:
         if: steps.keystore.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: ~/.android/debug.keystore
-          key: android-debug-keystore-v1
+          path: android/.keystore
+          key: android-signing-key-v1
 
       - name: Name the APK
         run: |

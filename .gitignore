@@ -4,6 +4,7 @@
 
 # Android build (the assets are copied from the web app by android/sync-assets.sh)
 android/app/src/main/assets/
+android/.keystore/
 android/.gradle/
 android/build/
 android/app/build/
