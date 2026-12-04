@@ -2,7 +2,15 @@
 .freebuff/
 .cloud-attachments/
 
+# Android build (the assets are copied from the web app by android/sync-assets.sh)
+android/app/src/main/assets/
+android/.gradle/
+android/build/
+android/app/build/
+local.properties
+
 # local odds and ends
 .DS_Store
 *.log
 node_modules/
+*.apk
