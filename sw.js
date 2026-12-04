@@ -3,7 +3,7 @@
    stale-while-revalidate: the cached copy answers instantly and the fresh one
    lands in the cache for the next load. The document is network-first with an
    offline fallback to the stored shell. */
-const VERSION = "3.4.0";
+const VERSION = "3.4.1";
 const CORE = "nimble-core-" + VERSION;
 const RUNTIME = "nimble-runtime-" + VERSION;
 
