@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nimbly</string>
+    <string name="app_subtitle">Character Folio</string>
+    <string name="nav_roster">Roster</string>
+    <string name="nav_builder">Builder</string>
+    <string name="nav_sheet">Folio</string>
+    <string name="nav_library">Codex</string>
+    <string name="nav_dice">Dice</string>
+    <string name="nav_rules">Rules</string>
+    <string name="nimble_attribution">Nimbly is an independent product published under the Nimble 3rd Party Creator License and is not affiliated with Nimble Co. Nimble © 2025 Nimble Co.</string>
+    <string name="nimble_compat_desc">Compatible with Nimble tabletop RPG</string>
+</resources>
