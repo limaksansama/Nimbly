@@ -7,7 +7,7 @@
   var STORAGE_KEY = "nimble_dice3d";
   var INIT_TIMEOUT = 25000;   // ms — first-load init (worker + wasm + mesh + textures)
   var ROLL_TIMEOUT = 8000;    // ms — per-roll physics settle
-  var HIDE_DELAY = 1600;      // ms — show result before auto-hiding overlay
+  var HIDE_DELAY = 4000;      // ms — time to read the throw before the overlay closes
 
   var D = {
     enabled: (function () { try { return localStorage.getItem(STORAGE_KEY) !== "0"; } catch (e) { return true; } })(),
@@ -18,6 +18,7 @@
     overlay: null,
     _pending: null,      // { resolve, timeout }
     _hideTimer: null,
+    _timedOut: false,    // last throw never settled — keep it on screen
 
     setEnabled: function (on) {
       this.enabled = !!on;
@@ -192,7 +193,9 @@
         if (!ok) return null;
         try {
           self.show();
-          try { self._box.clear(); } catch (e) {}
+          self._timedOut = false;
+          // roll() clears the previous throw by itself; clearing here too races
+          // the physics worker and can wipe the dice we are about to add.
           // replace any still-pending roll with null
           if (self._pending) {
             var old = self._pending; self._pending = null;
@@ -201,7 +204,9 @@
           var p = new Promise(function (resolve) {
             var t = setTimeout(function () {
               if (self._pending && self._pending.resolve === resolve) {
-                self._pending = null; resolve(null);
+                self._pending = null;
+                self._timedOut = true; // physics never settled: leave the table up
+                resolve(null);
               }
             }, ROLL_TIMEOUT);
             self._pending = { resolve: resolve, timeout: t };
@@ -210,7 +215,13 @@
           self._pollResults();
           return p.then(function (results) {
             clearInterval(self._poll);
-            if (!results || !results.length) { self._scheduleHide(); return null; }
+            // A throw that never settled stays on screen: the dice are still
+            // there, and closing the overlay mid-air is worse than reading the
+            // result from the card below.
+            if (!results || !results.length) {
+              if (!self._timedOut) self._scheduleHide();
+              return null;
+            }
             var vals = [];
             for (var i = 0; i < results.length; i++) {
               var rolls = results[i].rolls || [];
