@@ -1,5 +1,8 @@
 # Nimbly — character folio
 
+**Live:** https://limaksansama.github.io/Nimbly/ — nothing to install, and your
+heroes stay in your browser.
+
 A free, offline-friendly digital table for the **Nimble** RPG: a guided character
 builder, a live character sheet that does Nimble's actual maths, dice that follow
 Nimble's attack rules, and the whole compendium to look things up mid-session.
