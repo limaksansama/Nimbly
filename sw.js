@@ -3,7 +3,7 @@
    stale-while-revalidate: the cached copy answers instantly and the fresh one
    lands in the cache for the next load. The document is network-first with an
    offline fallback to the stored shell. */
-const VERSION = "3.4.1";
+const VERSION = "3.5.0";
 const CORE = "nimble-core-" + VERSION;
 const RUNTIME = "nimble-runtime-" + VERSION;
 
@@ -86,15 +86,32 @@ self.addEventListener("fetch", (e) => {
   }
 
   const path = url.pathname;
-  const isStatic =
-    path.includes("/js/") ||
+  // Code is network-first: a deploy must be picked up on the very next load,
+  // not one load later. Fonts, meshes and icons are big and stable, so they
+  // stay stale-while-revalidate.
+  const isCode = path.includes("/js/") || path.endsWith(".css") || path.endsWith(".webmanifest");
+  const isAsset =
     path.includes("/assets/") ||
     path.includes("/dice-box/") ||
-    path.endsWith(".css") ||
-    path.endsWith(".webmanifest") ||
     path.endsWith(".png") ||
-    path.endsWith(".svg");
-  if (!isStatic) return;
+    path.endsWith(".svg") ||
+    path.endsWith(".woff2");
+  if (!isCode && !isAsset) return;
+
+  if (isCode) {
+    e.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(RUNTIME).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((r) => r || caches.match(new URL("index.html", self.registration.scope).href)))
+    );
+    return;
+  }
 
   e.respondWith(
     caches.match(req).then((hit) => {
