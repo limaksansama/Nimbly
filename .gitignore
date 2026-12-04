@@ -1,0 +1,8 @@
+# workspace metadata, not part of the app
+.freebuff/
+.cloud-attachments/
+
+# local odds and ends
+.DS_Store
+*.log
+node_modules/
