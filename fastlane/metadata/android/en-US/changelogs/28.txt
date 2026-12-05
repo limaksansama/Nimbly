@@ -1,0 +1,5 @@
+Smaller, livelier dice and a result card that stays out of the way.
+
+* The 3D dice are about 30% smaller and start rolling the moment you throw them, with a sharper kick.
+* Roll results slide into a card in the bottom right corner, then slide away, while the rest of the app stays usable.
+* The Android build no longer trips over the annotation-processing crash that failed the release job.
