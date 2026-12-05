@@ -13,8 +13,10 @@ android {
         applicationId = "com.aistudio.nimbly.kqzvmx"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        // CI passes the run number so every APK carries a higher versionCode
+        // than the previous one; a frozen versionCode blocks updates.
+        versionCode = System.getenv("NIMBLY_VERSION_CODE")?.toIntOrNull() ?: 1
+        versionName = System.getenv("NIMBLY_VERSION_NAME") ?: "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
