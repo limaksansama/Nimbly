@@ -34,7 +34,6 @@ Builds:
       - assembleRelease
     scandelete:
       - nimble-companion
-      - public/assets/aistudio
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
