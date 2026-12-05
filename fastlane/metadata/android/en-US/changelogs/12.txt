@@ -1,0 +1,7 @@
+First packaged release.
+
+* Hero builder, live folio and offline Room storage.
+* Rules-accurate dice engine with exploding criticals and action tiers.
+* Full compendium of classes, ancestries, backgrounds, spells and items.
+* 3D dice overlay, dark/light folio themes, JSON roster export and import.
+* No internet permission: the app is fully offline.

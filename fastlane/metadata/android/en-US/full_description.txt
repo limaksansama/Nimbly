@@ -1,0 +1,18 @@
+Nimbly is a free, offline character folio for the Nimble tabletop RPG (v2.0.2): build a hero, play it at the table, roll its dice, and look up the rules without a network connection.
+
+Everything is stored on the device. The app has no internet permission at all: no account, no ads, no analytics, no telemetry, nothing leaves the phone.
+
+FEATURES
+
+* Hero builder: 24 ancestries, 24 backgrounds, 11 classes with all their subclasses, stat arrays, starting gear and gold, and level-by-level progression.
+* Live folio: current hit points, wounds, mana or class resource, armor, weapons and inventory, ability picks, and the full list of class features unlocked at your level.
+* Rules-accurate dice engine: exploding primary die on a maximum roll, natural 1 misses, Vicious criticals, d44/d66/d88 dice, initiative and action tiers (under 10 gives one action, 10 to 19 gives two, 20 and above gives three).
+* 3D dice animation for rolls, with a plain result list when the device cannot render it.
+* Compendium: every class, ancestry, background, boon, spell and magic item of the core rules and the Game Master's Guide, searchable and readable offline.
+* Roll log, dark and light folio themes, hero portrait from the photo picker, and full roster or single-hero JSON export and import so a character is never trapped in the app.
+
+ATTRIBUTION
+
+Nimble © Nimble Co. Nimbly is an independent, free, not-for-profit companion published under the Nimble 3rd Party Creator License; it is not affiliated with or endorsed by Nimble Co. and bundles no official artwork or logo.
+
+The application source code is free software under the GNU GPL v3 or later. The Nimble game content it displays stays under the Nimble 3rd Party Creator License, which restricts commercial use and derivative works: this is why the app is flagged as carrying non-free assets.
