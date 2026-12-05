@@ -17,3 +17,37 @@ Native **Android (Kotlin + Jetpack Compose + Material 3 + Room)** character foli
 
 ## Attribution
 Nimbly is an independent product published under the Nimble 3rd Party Creator License. Nimble © Nimble Co. This free app is not affiliated with or endorsed by Nimble Co.
+
+## Building
+
+Requirements: JDK 21 and an Android SDK with platform 36 (`ANDROID_HOME` set).
+
+```sh
+./gradlew testDebugUnitTest assembleDebug
+```
+
+The APK lands in `app/build/outputs/apk/debug/`. `./gradlew assembleRelease` is
+the variant F-Droid compiles: it is unsigned locally and signed by their build
+server.
+
+## License
+
+The application source code is free software: you can redistribute it and/or
+modify it under the terms of the GNU General Public License as published by the
+Free Software Foundation, either version 3 of the License, or (at your option)
+any later version. See `LICENSE`.
+
+The Nimble game content displayed by the app is **not** covered by the GPL: it
+stays under the Nimble 3rd Party Creator License, which is why F-Droid lists the
+app with the "non-free assets" flag. Third-party components and their licences
+are listed in `THIRD-PARTY-NOTICES.md`.
+
+## F-Droid
+
+Store metadata lives in `fastlane/metadata/android/en-US/` (short and full
+description, icon, per-version changelogs), and the draft build recipe for the
+main F-Droid repository is `fdroid/io.github.limaksansama.nimbly.yml`.
+
+Every published tag must have matching `versionCode`/`versionName` fallbacks in
+`app/build.gradle.kts`: F-Droid builds without the CI variables, so the
+fallbacks are what its build server reports.

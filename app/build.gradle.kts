@@ -10,13 +10,15 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.aistudio.nimbly.kqzvmx"
+        applicationId = "io.github.limaksansama.nimbly"
         minSdk = 24
         targetSdk = 36
         // CI passes the run number so every APK carries a higher versionCode
-        // than the previous one; a frozen versionCode blocks updates.
-        versionCode = System.getenv("NIMBLY_VERSION_CODE")?.toIntOrNull() ?: 1
-        versionName = System.getenv("NIMBLY_VERSION_NAME") ?: "1.0"
+        // than the previous one. F-Droid builds run without those variables and
+        // must still report the version of the release tag being built, so the
+        // fallbacks below are bumped together with every published tag.
+        versionCode = System.getenv("NIMBLY_VERSION_CODE")?.toIntOrNull() ?: 13
+        versionName = System.getenv("NIMBLY_VERSION_NAME") ?: "1.0.13"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

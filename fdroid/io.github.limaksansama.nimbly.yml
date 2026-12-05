@@ -1,0 +1,42 @@
+# Draft build metadata for the main F-Droid repository.
+#
+# This file is a copy kept in the app repository; the submission itself is a
+# merge request against https://gitlab.com/fdroid/fdroiddata that adds this
+# file as metadata/io.github.limaksansama.nimbly.yml.
+#
+# Before submitting:
+#   * publish a v* tag for the release (the workflow creates v1.0.<run>),
+#   * make sure the versionCode/versionName fallbacks in app/build.gradle.kts
+#     match that tag, since F-Droid builds without the CI environment variables,
+#   * add fastlane/metadata/android/en-US/images/phoneScreenshots/*.png.
+
+Categories:
+  - Role Playing
+License: GPL-3.0-or-later
+AuthorName: limaksansama
+SourceCode: https://github.com/limaksansama/Nimbly
+IssueTracker: https://github.com/limaksansama/Nimbly/issues
+Changelog: https://github.com/limaksansama/Nimbly/releases
+
+AutoName: Nimbly
+
+RepoType: git
+Repo: https://github.com/limaksansama/Nimbly.git
+
+AntiFeatures:
+  - NonFreeAssets
+
+Builds:
+  - versionName: 1.0.13
+    versionCode: 13
+    commit: v1.0.13
+    gradle:
+      - assembleRelease
+    scandelete:
+      - nimble-companion
+      - public/assets/aistudio
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+CurrentVersion: 1.0.13
+CurrentVersionCode: 13
