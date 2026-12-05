@@ -38,7 +38,7 @@ val CLASSES_PART_3: List<HeroClassDef> = listOf(
         resourceDescription = "Summon (max INT or LVL): 1 HP each, no bonus, don't crit, abandon you outside combat. Command ALL: move 6 + attack (1d12, Reach 1).",
         retrainRule = "Supplicate. Whenever you commune with your Patron on a Safe Rest, beg to choose different Shadowmancer options (they may ask for something in return).",
         progressionByLevel = mapOf(
-            1 to listOf("Conduit of Shadow. Your Patron grants Shadow Blast (Necrotic cantrip: Range 8, 1d12+KEY, 1/round) and Summon Shadow (cantrip)."),
+            1 to listOf("Conduit of Shadow. Your Patron grants you knowledge of: Shadow Blast. (Necrotic cantrip) Action: (1/turn) Range: 8. Damage: 1d12+KEY. High Levels: +1d12 damage every 5 levels. Summon Shadows. (Necrotic cantrip) High Levels: +1 Reach every 5 levels. Action: Summon a shadow minion within Reach 1 (you can summon a max of INT or LVL minions this way, whichever is lower). Action: (1/turn) Command ALL of your minions to move 6 then attack (Reach 1, 1d12 each). Your shadow minions have 1 HP, no damage bonus, and do not crit."),
             2 to listOf(
                 "Master of Darkness. Necrotic cantrips and tier 1 spells.",
                 "Pilfered Power. Steal power from your patron to cast tiered spells, always at your highest unlocked tier. DEX times before your patron notices; each overage: half your max HP damage as recompense. Resets when you commune during a Safe Rest."
@@ -366,6 +366,8 @@ val CLASSES_PART_3: List<HeroClassDef> = listOf(
             formulaType = ManaFormulaType.TRIPLE_STAT_PLUS_LEVEL,
             formulaStat = StatKey.INT,
             formulaLabel = "(INT\u00d73)+LVL",
+            // "+1 chosen" is the internal flag for the Wind + 1 school of your
+            // choice feature; it never reaches the sheet (filtered in HeroCalculator).
             schools = listOf("Wind", "+1 chosen"),
             unlockLevel = 2,
             recharge = "Safe Rest",
@@ -376,7 +378,7 @@ val CLASSES_PART_3: List<HeroClassDef> = listOf(
         retrainRule = "Perform! Whenever you perform in a place that inspires you, or exchange barbs with another competent wordsmith during a Safe Rest, you may choose different Songweaver options.",
         progressionByLevel = mapOf(
             1 to listOf(
-                "Wind Spellcasting and\u2026 Cantrips from the Wind school + 1 other school of your choice, plus Vicious Mockery (Wind cantrip: Range 12, 1d4+INT psychic ignoring armor; target Taunted on hit).",
+                "Wind Spellcasting and\u2026 You know cantrips from the Wind school and 1 other school of your choice. You also know the cantrip Vicious Mockery: (Wind cantrip) Action: Range: 12. Damage: 1d4+INT psychic (ignoring armor). On hit: the target is Taunted during their next turn. High Levels: +2 damage every 5 levels.",
                 "Songweaver's Inspiration. (2\u00d7WIL/Safe Rest) Free Reaction: allow an ally to reroll a single die related to an attack or save (must keep either result)."
             ),
             2 to listOf(

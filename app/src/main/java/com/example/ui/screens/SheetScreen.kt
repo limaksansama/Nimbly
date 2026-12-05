@@ -118,7 +118,11 @@ fun SheetScreen(
 
     val inlineAmount = hpInput.toIntOrNull()?.coerceAtLeast(0) ?: 0
     val hpFrac = (derived.hpCur.toFloat() / derived.hpMax.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
-    val maxActs = if (derived.isDying) 1 else 3
+    // Core Rules p.9: 1 action while Dying. Berserker 4 Enduring Rage and
+    // Zephyr 20 Windborne raise that cap to 2.
+    val maxActs = if (derived.isDying) {
+        maxOf(HeroCalculator.dyingActionCapFor(hero), if (derived.initiative.windborneBonusAction) 2 else 1)
+    } else 3
     val usedActs = hero.tracking.actionsUsedThisTurn.coerceIn(0, maxActs)
 
     LazyColumn(

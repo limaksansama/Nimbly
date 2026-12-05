@@ -15,6 +15,8 @@ class HeroCalculatorTest {
         assertEquals(1, HeroCalculator.actionsForInitiative(4))
         // Core Rules p.9: "While Dying, actions are limited to 1".
         assertEquals(1, HeroCalculator.actionsForInitiative(20, isDying = true))
+        // Berserker 4 Enduring Rage raises that cap to 2.
+        assertEquals(2, HeroCalculator.actionsForInitiative(20, isDying = true, dyingActionCap = 2))
     }
 
     @Test
@@ -121,9 +123,8 @@ class HeroCalculatorTest {
         assertEquals(3, HeroCalculator.actionsForInitiative(20))
         // Zephyr L20 Windborne gives +1 permanent action.
         assertEquals(4, HeroCalculator.actionsForInitiative(20, windborneBonus = true, isDying = false))
-        // Core Rules p.9 caps a Dying hero at 1 action; only the Berserker
-        // Enduring Rage feature raises it to 2, and that is not modelled here.
-        assertEquals(1, HeroCalculator.actionsForInitiative(20, windborneBonus = true, isDying = true))
+        // Zephyr 20 Windborne: "while Dying, you have a max of 2 actions".
+        assertEquals(2, HeroCalculator.actionsForInitiative(20, windborneBonus = true, isDying = true))
     }
 
     @Test

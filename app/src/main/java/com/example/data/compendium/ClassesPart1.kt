@@ -295,7 +295,7 @@ val CLASSES_PART_1: List<HeroClassDef> = listOf(
             1 to listOf("Coordinated Strike! Gain the Coordinated Strike! Commander's Order."),
             2 to listOf(
                 "Commander's Orders. Choose 2 Commander's Orders.",
-                "Field Medic. Roll 1 additional die for any health potion you administer. When you or an ally spends Hit Dice to recover HP (after 10 min examining wounds), add your Examination bonus to the HP recovered."
+                "Field Medic. Roll 1 additional die for any health potion you administer. Whenever you or an ally spends any number of Hit Dice to recover HP, if you spent at least ten minutes examining their wounds, they can add your Examination bonus to the HP recovered."
             ),
             3 to listOf("Subclass. Choose a Commander subclass."),
             4 to listOf(
@@ -348,7 +348,7 @@ val CLASSES_PART_1: List<HeroClassDef> = listOf(
             ),
             18 to listOf("Unparalleled Tactics. The first time each encounter you use Coordinated Strike, an ally who can hear you gains 1 action on their next turn."),
             19 to listOf("Epic Boon. Choose an Epic Boon."),
-            20 to listOf("Captain of Legions. +1 to any 2 of your stats. The first time each encounter you use Coordinated Strike, EVERY ally within 12 spaces gains +1 action.")
+            20 to listOf("Captain of Legions. +1 to any 2 of your stats. The first time each encounter you use Coordinated Strike, EVERY ally within 12 spaces gains +1 action (replaces Unparalleled Tactics).")
         ),
         pickGrants = listOf(
             PickGrant(2, "Commander's Orders", 2),

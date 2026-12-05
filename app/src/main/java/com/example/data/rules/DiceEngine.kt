@@ -402,7 +402,8 @@ object DiceEngine {
         val actions = HeroCalculator.actionsForInitiative(
             rollTotal = check.total,
             windborneBonus = derived.initiative.windborneBonusAction,
-            isDying = derived.isDying
+            isDying = derived.isDying,
+            dyingActionCap = HeroCalculator.dyingActionCapFor(hero)
         )
         return check.copy(
             detail = "${check.detail} \u2022 $actions Actions on Turn 1"
