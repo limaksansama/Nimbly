@@ -1,0 +1,5 @@
+Rules audit against the Core Rules, GM's Guide and Heroes book.
+
+* Dying now limits a hero to 1 action; only Berserker 4 Enduring Rage and Zephyr 20 Windborne raise the cap to 2.
+* Berserker starts with Rations (meat) and the Zephyr with Traveling Robes & Sandals, as printed.
+* Beastmaster, Commander, Shadowmancer and Songweaver entries match the rulebook wording again (invented Beastmaster ability names removed, Vicious Mockery High Levels restored).
