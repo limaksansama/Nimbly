@@ -9,6 +9,28 @@ import org.junit.Test
 class HeroCalculatorTest {
 
     @Test
+    fun compendiumServesVerbatimRulebookText() {
+        val berserker = CompendiumRegistry.classById("berserker")!!
+        assertTrue(
+            berserker.progressionByLevel[1]!!.first()
+                .startsWith("Rage. (1/turn) Action: Roll a Fury Die (1d4)")
+        )
+        assertEquals(20, berserker.progressionByLevel.size)
+        assertEquals(11, CompendiumRegistry.classes.count { it.progressionByLevel.size == 20 })
+
+        val bulwark = CompendiumRegistry.classById("commander")!!
+            .subclasses.first { it.name == "Champion of the Bulwark" }
+        assertTrue(bulwark.featuresByLevel[3]!!.any { it.contains("You are proficient with plate armor") })
+
+        val human = CompendiumRegistry.ancestryByKey("human")!!
+        assertEquals("Tenacious", human.trait.name)
+        assertTrue(human.trait.text.contains("+1 to all skills and Initiative"))
+
+        assertTrue(CompendiumRegistry.spells.first { it.name == "Flame Dart" }.text.contains("Damage: 1d10"))
+        assertTrue(CompendiumRegistry.backgrounds.isNotEmpty())
+    }
+
+    @Test
     fun dyingLimitsAHeroToOneAction() {
         assertEquals(3, HeroCalculator.actionsForInitiative(20))
         assertEquals(2, HeroCalculator.actionsForInitiative(12))

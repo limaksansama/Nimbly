@@ -3,18 +3,44 @@ package com.example.data.compendium
 import com.example.model.*
 
 object CompendiumRegistry {
-    val classes: List<HeroClassDef> = CLASSES_PART_1 + CLASSES_PART_2 + CLASSES_PART_3
+    // The hand-written data carries condensed summaries; where the rulebook text
+    // has been extracted it is layered on top so the app shows the printed wording.
+    val classes: List<HeroClassDef> =
+        (CLASSES_PART_1 + CLASSES_PART_2 + CLASSES_PART_3).map { cls ->
+            val levels = VerbatimTexts.CLASS_LEVELS[cls.id]
+            cls.copy(
+                progressionByLevel = levels ?: cls.progressionByLevel,
+                subclasses = cls.subclasses.map { sc ->
+                    VerbatimTexts.SUBCLASS_FEATURES[sc.name]
+                        ?.let { sc.copy(featuresByLevel = it) }
+                        ?: sc
+                }
+            )
+        }
 
-    val ancestries: List<AncestryDef> = AncestriesAndBackgrounds.ANCESTRIES
-    val backgrounds: List<BackgroundDef> = AncestriesAndBackgrounds.BACKGROUNDS
+    val ancestries: List<AncestryDef> = AncestriesAndBackgrounds.ANCESTRIES.map { a ->
+        val flavor = VerbatimTexts.ANCESTRY_FLAVOR[a.key]
+        val trait = VerbatimTexts.ANCESTRY_TRAIT[a.key]
+        a.copy(
+            flavor = flavor ?: a.flavor,
+            trait = if (trait != null && trait.size == 2) AncestryTrait(trait[0], trait[1]) else a.trait
+        )
+    }
+    val backgrounds: List<BackgroundDef> = AncestriesAndBackgrounds.BACKGROUNDS.map { b ->
+        b.copy(feature = VerbatimTexts.BACKGROUND_TEXT[b.key] ?: b.feature)
+    }
     val languages: List<String> = AncestriesAndBackgrounds.LANGUAGES
     val motivations: List<String> = AncestriesAndBackgrounds.MOTIVATIONS
     val skills: List<SkillDef> = AncestriesAndBackgrounds.SKILLS
     val statArrays: List<StatArrayDef> = AncestriesAndBackgrounds.STAT_ARRAYS
 
     val schools: List<SpellSchoolDef> = SpellsData.SCHOOLS
-    val spells: List<SpellDef> = SpellsData.SPELLS
-    val utilitySpells: List<UtilitySpellDef> = SpellsData.UTILITY_SPELLS
+    val spells: List<SpellDef> = SpellsData.SPELLS.map { s ->
+        VerbatimTexts.SPELL_TEXT[s.name]?.let { s.copy(text = it) } ?: s
+    }
+    val utilitySpells: List<UtilitySpellDef> = SpellsData.UTILITY_SPELLS.map { u ->
+        VerbatimTexts.SPELL_TEXT[u.name]?.let { u.copy(text = it) } ?: u
+    }
 
     val armors: List<ArmorDef> = EquipmentAndMagicData.ARMOR
     val weapons: List<WeaponDef> = EquipmentAndMagicData.WEAPONS
