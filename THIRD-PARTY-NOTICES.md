@@ -17,8 +17,8 @@ terms of that licence.
   affiliated with or endorsed by Nimble Co.
 - No official Nimble artwork, logo or trade dress is bundled. The
   "Compatible with Nimble" badge is a plain-text compatibility statement.
-- `public/assets/aistudio/*.pdf` are copies of the freely distributed Nimble
-  rulebooks, kept for reference; they remain © Nimble Co.
+- The Nimble rulebooks are not redistributed with this repository: they can be
+downloaded from Nimble Co. and remain © Nimble Co.
 
 ## Bundled libraries
 
