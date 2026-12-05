@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -26,6 +27,7 @@ import com.example.data.repository.NimblyRepository
 import com.example.ui.NimblyViewModel
 import com.example.ui.components.Dice3DController
 import com.example.ui.components.Dice3DOverlay
+import com.example.ui.components.RollResultOverlay
 import com.example.ui.navigation.*
 import com.example.ui.screens.*
 import com.example.ui.theme.LocalFolioPalette
@@ -365,6 +367,17 @@ private fun NimblyAppShell(
             controller = dice3dController,
             enabled = dice3dEnabled,
             isDark = isDark
+        )
+
+        // Result sits in the corner on top of everything (including the settled 3D dice),
+        // so it never takes a row away from the page and the page stays usable.
+        RollResultOverlay(
+            roll = lastRoll,
+            onDismiss = viewModel::dismissLastRoll,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 12.dp, bottom = if (isWide) 20.dp else 92.dp)
+                .zIndex(60f)
         )
     }
 }

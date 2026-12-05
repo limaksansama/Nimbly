@@ -2,6 +2,11 @@ package com.example.ui.components
 
 import android.graphics.BitmapFactory
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -45,6 +50,7 @@ import com.example.data.compendium.RulesAndBoonsData
 import com.example.model.*
 import com.example.ui.theme.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -289,15 +295,37 @@ fun RollDieChip(die: RollDie) {
     }
 }
 
+/**
+ * Result card pinned to the bottom-right corner, so a roll no longer eats a row at the
+ * top of the sheet. It slides in, slides out and never covers more than its own corner:
+ * the page underneath stays scrollable and tappable while the result is on screen.
+ */
 @Composable
-fun LastRollBanner(
+fun RollResultOverlay(
     roll: RollResult?,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    autoHideMillis: Long = 6_000L
 ) {
     val p = LocalFolioPalette.current
-    AnimatedVisibility(visible = roll != null) {
-        roll?.let { r ->
+    var lastShown by remember { mutableStateOf<RollResult?>(null) }
+    if (roll != null) lastShown = roll
+    val shown = roll ?: lastShown
+
+    LaunchedEffect(roll) {
+        if (roll != null) {
+            delay(autoHideMillis)
+            onDismiss()
+        }
+    }
+
+    AnimatedVisibility(
+        visible = roll != null,
+        enter = slideInHorizontally(animationSpec = tween(220)) { it } + fadeIn(tween(160)),
+        exit = slideOutHorizontally(animationSpec = tween(180)) { it } + fadeOut(tween(120)),
+        modifier = modifier
+    ) {
+        shown?.let { r ->
             val accent = when {
                 r.isCrit || r.isNat20 -> p.gold
                 r.isMiss || r.isNat1 -> p.wax
@@ -306,72 +334,93 @@ fun LastRollBanner(
                 else -> p.inkSecondary
             }
             Surface(
-                modifier = modifier
-                    .fillMaxWidth()
-                    .testTag("last_roll_banner"),
                 shape = FolioCardShape,
                 color = p.paperElevated,
                 border = BorderStroke(1.5.dp, accent),
-                shadowElevation = 4.dp
+                shadowElevation = 8.dp,
+                modifier = Modifier
+                    .widthIn(min = 176.dp, max = 272.dp)
+                    .testTag("roll_result_overlay")
             ) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
+                Column(modifier = Modifier.padding(start = 12.dp, end = 8.dp, top = 10.dp, bottom = 10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
+                            Text(
+                                text = r.label,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = p.ink,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            if (r.heroName.isNotBlank()) {
                                 Text(
-                                    text = r.label,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = p.ink
-                                )
-                                if (r.isCrit) FolioTagPill("CRIT!", p.gold)
-                                if (r.isMiss) FolioTagPill("MISS", p.wax)
-                                if (r.isNat20) FolioTagPill("NAT 20", p.gold)
-                                if (r.isNat1) FolioTagPill("NAT 1", p.wax)
-                                if (r.isSuccess == true) FolioTagPill("PASS", p.green)
-                                if (r.isSuccess == false) FolioTagPill("FAIL", p.wax)
-                            }
-                            if (r.detail.isNotBlank()) {
-                                Text(
-                                    text = r.detail,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = p.inkSecondary
+                                    text = r.heroName,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = p.inkMuted,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
                         Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = "${r.total}",
-                            style = MaterialTheme.typography.displayLarge,
-                            color = accent
-                        )
+                        Text(text = "${r.total}", style = MaterialTheme.typography.headlineMedium, color = accent)
                         IconButton(
                             onClick = onDismiss,
                             modifier = Modifier
-                                .minimumInteractiveComponentSize()
-                                .testTag("dismiss_roll_banner")
+                                .size(30.dp)
+                                .testTag("dismiss_roll_overlay")
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Close,
                                 contentDescription = "Dismiss roll result",
-                                tint = p.inkMuted
+                                tint = p.inkMuted,
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
+
+                    if (r.detail.isNotBlank()) {
+                        Text(
+                            text = r.detail,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = p.inkSecondary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    val tags = buildList {
+                        if (r.isCrit) add("CRIT!" to p.gold)
+                        if (r.isMiss) add("MISS" to p.wax)
+                        if (r.isNat20) add("NAT 20" to p.gold)
+                        if (r.isNat1) add("NAT 1" to p.wax)
+                        if (r.isSuccess == true) add("PASS" to p.green)
+                        if (r.isSuccess == false) add("FAIL" to p.wax)
+                    }
+                    if (tags.isNotEmpty()) {
+                        Spacer(Modifier.height(4.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            tags.forEach { (text, color) -> FolioTagPill(text, color) }
+                        }
+                    }
+
                     if (r.dice.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
+                        val shownDice = r.dice.take(6)
                         @OptIn(ExperimentalLayoutApi::class)
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            r.dice.forEach { die -> RollDieChip(die) }
+                            shownDice.forEach { die -> RollDieChip(die) }
+                            if (r.dice.size > shownDice.size) {
+                                Text(
+                                    text = "+${r.dice.size - shownDice.size}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = p.inkMuted,
+                                    modifier = Modifier.align(Alignment.CenterVertically)
+                                )
+                            }
                         }
                     }
                 }
