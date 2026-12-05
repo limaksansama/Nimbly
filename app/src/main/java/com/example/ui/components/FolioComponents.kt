@@ -402,12 +402,19 @@ fun NimbleAttributionFooter(modifier: Modifier = Modifier) {
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.size(58.dp)
             )
-            Text(
-                text = RulesAndBoonsData.META_ATTRIBUTION,
-                style = MaterialTheme.typography.bodySmall,
-                color = p.topBarMuted,
-                modifier = Modifier.weight(1f)
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = RulesAndBoonsData.META_ATTRIBUTION,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = p.topBarMuted
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = RulesAndBoonsData.META_FREE_NOTICE,
+                    style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
+                    color = p.topBarMuted
+                )
+            }
         }
     }
 }
