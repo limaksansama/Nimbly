@@ -340,7 +340,8 @@ object HeroCalculator {
                 startingActions = actionsForInitiative(
                     rollTotal = initBonus,
                     windborneBonus = windborne,
-                    isDying = hero.hpCur <= 0
+                    isDying = hero.hpCur <= 0,
+                    dyingActionCap = dyingActionCapFor(hero)
                 ),
                 windborneBonusAction = windborne,
                 cheatMinTen = cheatMinTen
@@ -372,17 +373,29 @@ object HeroCalculator {
         )
     }
 
-    fun actionsForInitiative(rollTotal: Int, windborneBonus: Boolean = false, isDying: Boolean = false): Int {
+    fun actionsForInitiative(
+        rollTotal: Int,
+        windborneBonus: Boolean = false,
+        isDying: Boolean = false,
+        dyingActionCap: Int = 1
+    ): Int {
         val base = when {
             rollTotal >= 20 -> 3
             rollTotal >= 10 -> 2
             else -> 1
         }
         val total = base + if (windborneBonus) 1 else 0
-        // Core Rules p.9: "While Dying, actions are limited to 1". The 2-action
-        // exception is a Berserker level 4 feature (Enduring Rage), not a rule.
-        return if (isDying) 1 else total
+        if (!isDying) return total
+        // Core Rules p.9: "While Dying, actions are limited to 1". Only two
+        // features raise that cap to 2: Berserker 4 Enduring Rage and Zephyr 20
+        // Windborne ("while Dying, you have a max of 2 actions").
+        val cap = max(dyingActionCap, if (windborneBonus) 2 else 1)
+        return min(cap, total)
     }
+
+    /** Dying action cap granted by class features: 2 for a Berserker of level 4+ (Enduring Rage). */
+    fun dyingActionCapFor(hero: Hero): Int =
+        if (hero.classId == "berserker" && hero.level >= 4) 2 else 1
 
     private fun computeArmor(
         hero: Hero,
