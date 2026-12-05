@@ -63,10 +63,6 @@ fun DiceScreen(
             }
         }
 
-        item {
-            LastRollBanner(roll = lastRoll, onDismiss = onDismissRoll)
-        }
-
         // Quick Polyhedral Die Tiles (like .dice-set .die in views.js)
         item {
             Surface(

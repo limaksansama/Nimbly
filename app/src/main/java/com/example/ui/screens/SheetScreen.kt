@@ -132,10 +132,6 @@ fun SheetScreen(
         contentPadding = PaddingValues(top = 12.dp, bottom = 36.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item {
-            LastRollBanner(roll = lastRoll, onDismiss = onDismissRoll)
-        }
-
         // 1. Identity Folio Header (Hex Crest + Class/Level Kicker + Hero Name + Tools)
         item {
             Column(modifier = Modifier.fillMaxWidth()) {
