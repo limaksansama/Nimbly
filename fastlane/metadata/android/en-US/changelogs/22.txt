@@ -1,0 +1,5 @@
+Rulebook wording, verbatim.
+
+* Class levels, subclass features, ancestries, backgrounds and spells now read exactly as printed in the Core Rules, Heroes book and Game Master's Guide, instead of paraphrases.
+* Dying limits a hero to 1 action; Berserker 4 Enduring Rage and Zephyr 20 Windborne raise it to 2.
+* Berserker starts with Rations (meat), the Zephyr with Traveling Robes & Sandals.
