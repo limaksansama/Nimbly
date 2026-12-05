@@ -9,6 +9,7 @@ android/.gradle/
 android/build/
 android/app/build/
 local.properties
+debug.keystore
 .gradle/
 .kotlin/
 build/

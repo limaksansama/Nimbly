@@ -34,7 +34,18 @@ jobs:
       - name: Accept Android SDK licenses
         run: yes | "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
 
+      # One signing key for every build: a freshly generated key makes the next
+      # APK refuse to install over the previous one, and a reinstall wipes the
+      # heroes kept in the app database.
+      - name: Restore the signing key
+        id: keystore
+        uses: actions/cache/restore@v4
+        with:
+          path: debug.keystore
+          key: nimbly-native-signing-key-v1
+
       - name: Prepare debug signing keystore
+        if: steps.keystore.outputs.cache-hit != 'true'
         run: |
           if [ ! -f debug.keystore ]; then
             if [ -f debug.keystore.base64 ]; then
@@ -49,7 +60,17 @@ jobs:
             fi
           fi
 
+      - name: Save the signing key
+        if: steps.keystore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: debug.keystore
+          key: nimbly-native-signing-key-v1
+
       - name: Run tests and assemble the debug APK
+        env:
+          NIMBLY_VERSION_CODE: ${{ github.run_number }}
+          NIMBLY_VERSION_NAME: 1.0.${{ github.run_number }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace testDebugUnitTest assembleDebug
