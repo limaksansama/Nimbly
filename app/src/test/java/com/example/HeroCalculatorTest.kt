@@ -9,6 +9,27 @@ import org.junit.Test
 class HeroCalculatorTest {
 
     @Test
+    fun dyingLimitsAHeroToOneAction() {
+        assertEquals(3, HeroCalculator.actionsForInitiative(20))
+        assertEquals(2, HeroCalculator.actionsForInitiative(12))
+        assertEquals(1, HeroCalculator.actionsForInitiative(4))
+        // Core Rules p.9: "While Dying, actions are limited to 1".
+        assertEquals(1, HeroCalculator.actionsForInitiative(20, isDying = true))
+    }
+
+    @Test
+    fun startingGearMatchesTheRulebook() {
+        assertEquals(
+            listOf("Battleaxe", "Rations (meat)", "Rope (50 ft.)"),
+            CompendiumRegistry.classById("berserker")!!.startGear
+        )
+        assertEquals(
+            listOf("Staff", "Traveling Robes & Sandals"),
+            CompendiumRegistry.classById("zephyr")!!.startGear
+        )
+    }
+
+    @Test
     fun storySubclassesAreUnderTrueParentClasses() {
         val oathsworn = CompendiumRegistry.classById("oathsworn")!!
         val commander = CompendiumRegistry.classById("commander")!!
@@ -98,9 +119,11 @@ class HeroCalculatorTest {
         assertEquals(2, HeroCalculator.actionsForInitiative(10))
         assertEquals(2, HeroCalculator.actionsForInitiative(19))
         assertEquals(3, HeroCalculator.actionsForInitiative(20))
-        // Zephyr L20 Windborne +1 permanent action, max 2 while Dying
+        // Zephyr L20 Windborne gives +1 permanent action.
         assertEquals(4, HeroCalculator.actionsForInitiative(20, windborneBonus = true, isDying = false))
-        assertEquals(2, HeroCalculator.actionsForInitiative(20, windborneBonus = true, isDying = true))
+        // Core Rules p.9 caps a Dying hero at 1 action; only the Berserker
+        // Enduring Rage feature raises it to 2, and that is not modelled here.
+        assertEquals(1, HeroCalculator.actionsForInitiative(20, windborneBonus = true, isDying = true))
     }
 
     @Test

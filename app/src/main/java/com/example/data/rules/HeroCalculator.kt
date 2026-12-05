@@ -379,7 +379,9 @@ object HeroCalculator {
             else -> 1
         }
         val total = base + if (windborneBonus) 1 else 0
-        return if (isDying) min(2, total) else total
+        // Core Rules p.9: "While Dying, actions are limited to 1". The 2-action
+        // exception is a Berserker level 4 feature (Enduring Rage), not a rule.
+        return if (isDying) 1 else total
     }
 
     private fun computeArmor(
