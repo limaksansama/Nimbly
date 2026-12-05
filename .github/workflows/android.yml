@@ -89,6 +89,24 @@ jobs:
           path: out/*.apk
           if-no-files-found: error
 
+      # A push whose commit message contains [cleanup] removes every existing
+      # release and tag first, so only the release published below remains.
+      - name: Remove older releases and tags
+        if: contains(github.event.head_commit.message, '[cleanup]')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --limit 100 --json tagName --jq '.[].tagName' | while read -r tag; do
+            [ -z "$tag" ] && continue
+            echo "deleting release $tag"
+            gh release delete "$tag" --yes --cleanup-tag || echo "could not delete release $tag"
+          done
+          git fetch --tags --force origin || true
+          git for-each-ref --format='%(refname:strip=2)' refs/tags | grep -E '^v[0-9]' | while read -r tag; do
+            echo "deleting tag $tag"
+            git push origin ":refs/tags/$tag" || echo "could not delete tag $tag"
+          done || true
+
       # Pushing a v* tag releases that tag; pushing to main with [release] in
       # the commit message publishes v1.0.<run_number> from that commit.
       - name: Resolve the release tag
