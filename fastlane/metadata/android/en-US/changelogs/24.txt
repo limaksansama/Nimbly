@@ -1,0 +1,5 @@
+Every entry now reads as printed.
+
+* All 26 subclasses carry the rulebook wording, including Beastmaster, whose page in the Heroes book is reproduced in full with its small, medium and large companions.
+* All 86 spells, 24 ancestries and 24 backgrounds match the books.
+* The Trickster subclasses no longer pick up their own introduction as a feature.
