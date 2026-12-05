@@ -38,9 +38,11 @@ Free Software Foundation, either version 3 of the License, or (at your option)
 any later version. See `LICENSE`.
 
 The Nimble game content displayed by the app is **not** covered by the GPL: it
-stays under the Nimble 3rd Party Creator License, which is why F-Droid lists the
-app with the "non-free assets" flag. Third-party components and their licences
-are listed in `THIRD-PARTY-NOTICES.md`.
+stays under the Nimble 3rd Party Creator License v2.0, which is why F-Droid
+lists the app with the "non-free assets" flag. The app is completely free, shows
+the required attribution and the required free-use notice, and bundles no
+Nimble artwork or logo; third-party components and their licences are listed in
+`THIRD-PARTY-NOTICES.md`.
 
 ## F-Droid
 

@@ -17,8 +17,8 @@ android {
         // than the previous one. F-Droid builds run without those variables and
         // must still report the version of the release tag being built, so the
         // fallbacks below are bumped together with every published tag.
-        versionCode = System.getenv("NIMBLY_VERSION_CODE")?.toIntOrNull() ?: 15
-        versionName = System.getenv("NIMBLY_VERSION_NAME") ?: "1.0.15"
+        versionCode = System.getenv("NIMBLY_VERSION_CODE")?.toIntOrNull() ?: 16
+        versionName = System.getenv("NIMBLY_VERSION_NAME") ?: "1.0.16"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

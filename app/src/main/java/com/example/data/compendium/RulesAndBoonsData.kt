@@ -6,6 +6,11 @@ object RulesAndBoonsData {
 
     val META_ATTRIBUTION = "Nimbly is an independent product published under the Nimble 3rd Party Creator License. Nimble \u00a9 Nimble Co. This free app is not affiliated with or endorsed by Nimble Co., and uses only the permitted Nimble compatibility logo (not the official Nimble art or logo)."
 
+    // Required verbatim by the "Online Apps and VTTs" clause of the Nimble 3rd
+    // Party Creator License: the compendium may only reproduce Nimble text
+    // because this app is completely free and shows this notice.
+    val META_FREE_NOTICE = "This app is free to use for anyone who already owns the content, is trying the system out, or cannot afford to buy it right now. If you enjoy Nimble and are able, please support the game by purchasing the official content at nimbleRPG.com."
+
     val DIFFICULTY_CLASSES: List<DifficultyClassDef> = listOf(
         DifficultyClassDef("Easy", 8, "Spotting a large Ogre crouched behind a small bush"),
         DifficultyClassDef("Medium", 12, "A hidden doorway behind a bookcase"),
