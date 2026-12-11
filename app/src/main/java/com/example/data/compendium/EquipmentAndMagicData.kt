@@ -89,6 +89,7 @@ object EquipmentAndMagicData {
         GearDef("Shiny Object", "Worthless, but VERY pretty.", "0.1", 0.25, "Treasure"),
         GearDef("Lock Pick", "It's not mine, honest!", "5", 0.25, "Tool"),
         GearDef("Bell", "For service.", "2", 0.5, "Misc"),
+        GearDef("Traveling Robes & Sandals", "Plain clothes: no armor value and no inventory slot.", "0", 0.0, "Clothing"),
         GearDef("Dice", "LOTS of fun.", "0.5", 0.25, "Misc"),
         GearDef("Blanket", "Warm & fuzzy.", "1", 0.5, "Misc"),
         GearDef("Hunting Trap", "Snap snap \u2014 don't lose a finger!", "10", 1.0, "Tool"),

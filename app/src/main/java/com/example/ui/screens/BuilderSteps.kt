@@ -54,7 +54,10 @@ fun BuilderClassStep(
                 Spacer(Modifier.height(6.dp))
                 @OptIn(ExperimentalLayoutApi::class)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("Fire", "Ice", "Lightning", "Necrotic", "Radiant", "Wind").forEach { sch ->
+                    // Stormshifter Deepening Study: Ice or Radiant only.
+                    val schoolChoices = if (activeCls.id == "stormshifter") listOf("Ice", "Radiant")
+                    else listOf("Fire", "Ice", "Lightning", "Necrotic", "Radiant", "Wind")
+                    schoolChoices.forEach { sch ->
                         FolioFilterChip(
                             selected = draft.extraSchool == sch,
                             onClick = { onUpdateDraft { it.copy(extraSchool = sch) } },

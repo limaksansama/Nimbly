@@ -1,0 +1,9 @@
+Rule fixes from the class-by-class review.
+
+* Zephyr keeps its plain clothes: no armor value, no inventory slot, so Iron Defense (DEX + STR) applies again.
+* Stormshifter Deepening Study lets you pick Ice or Radiant as the third school.
+* Once that third school is known, Stormcaller gives 3 utility spell choices at levels 4 and 7.
+* Oathbreaker (Dark Benediction) no longer shows True Strike, Heal or Warding Bond.
+* Deflect! is listed with the other reactions, with its 1/round free reduction.
+
+Small note for now: the shield armor stays inside the total Armor value, and the Deflect! text sits next to it. The separate counter comes in the next version.

@@ -518,7 +518,8 @@ val CLASSES_PART_3: List<HeroClassDef> = listOf(
             formulaType = ManaFormulaType.TRIPLE_STAT_PLUS_LEVEL,
             formulaStat = StatKey.WIL,
             formulaLabel = "(WIL\u00d73)+LVL",
-            schools = listOf("Wind", "Lightning"),
+            // "+1 chosen" = Deepening Study (Circle of Sky & Storm, L3): Ice or Radiant.
+            schools = listOf("Wind", "Lightning", "+1 chosen"),
             unlockLevel = 2,
             recharge = "Safe Rest",
             tierUnlocks = mapOf(2 to 1, 4 to 2, 6 to 3, 8 to 4, 10 to 5, 12 to 6, 14 to 7, 16 to 8, 18 to 9)
@@ -680,6 +681,7 @@ val CLASSES_PART_3: List<HeroClassDef> = listOf(
         armorProficiency = "None",
         weaponProficiency = "Melee",
         startGear = listOf("Staff", "Traveling Robes & Sandals"),
+        // Plain clothes: no armor value and no inventory slot (Core p. 22).
         startGold = 50,
         manaConfig = null,
         resourceName = "Bursts of Speed",

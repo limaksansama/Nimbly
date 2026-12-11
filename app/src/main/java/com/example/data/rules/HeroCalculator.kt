@@ -372,6 +372,12 @@ object HeroCalculator {
         )
     }
 
+    /** Oathbreaker (Dark Benediction): loses True Strike, Heal and Warding Bond. */
+    fun bannedSpellNames(hero: Hero): Set<String> =
+        if (hero.classId == "oathsworn" && hero.subclassName == "Oathbreaker" && hero.level >= 3) {
+            setOf("True Strike", "Heal", "Warding Bond")
+        } else emptySet()
+
     /** Core Rules: 4 skill points at level 1, then +1 per level. Changeling adds 2 shifting points. */
     fun startingSkillPoints(ancestryId: String, level: Int): Int =
         4 + (level.coerceIn(1, 20) - 1) + (if (ancestryId == "changeling") 2 else 0)
@@ -635,7 +641,12 @@ object HeroCalculator {
             .filter { it != "+1 chosen" }
             .toMutableList()
         if (!hero.extraSchool.isNullOrBlank() && hero.extraSchool !in base) {
-            base += hero.extraSchool
+            // Stormshifter: Deepening Study (Circle of Sky & Storm, L3) offers Ice or Radiant only.
+            val allowed = if (hero.classId == "stormshifter") listOf("Ice", "Radiant") else null
+            val granted = allowed == null || hero.extraSchool in allowed
+            if (granted && (hero.classId != "stormshifter" || (subclass == "Circle of Sky & Storm" && lvl >= 3))) {
+                base += hero.extraSchool
+            }
         }
         if (isOathbreaker) {
             if ("Necrotic" !in base) base += "Necrotic"
@@ -783,6 +794,12 @@ object HeroCalculator {
                 if (lvl >= reqLvl) total += count
             }
         }
+        // Stormshifter L4/L7 Stormcaller: 1 Utility Spell from EACH known school.
+        // Deepening Study adds a 3rd school for Circle of Sky & Storm.
+        if (cls?.id == "stormshifter" && subclass == "Circle of Sky & Storm") {
+            if (lvl >= 4) total += 1
+            if (lvl >= 7) total += 1
+        }
         if (backgroundId == "dropout") total += 1
         if (hasBoon("Unnatural Talent")) total += 1
         return total
@@ -869,7 +886,6 @@ object HeroCalculator {
             val trimmed = rawName.trim()
             val normalized = when {
                 trimmed.equals("Mace", ignoreCase = true) -> "Club/Mace"
-                trimmed.equals("Traveling Robes & Sandals", ignoreCase = true) -> "Adventurer's Garb"
                 trimmed.equals("Javelins (4)", ignoreCase = true) -> "Javelins"
                 trimmed.equals("Rations (meat)", ignoreCase = true) -> "Camping Supplies"
                 else -> trimmed

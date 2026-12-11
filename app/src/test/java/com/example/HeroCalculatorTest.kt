@@ -156,7 +156,8 @@ class HeroCalculatorTest {
             listOf("Mace", "Traveling Robes & Sandals", "Wooden Buckler")
         ) { "id_${idx++}" }
         assertTrue(oathItems.any { it.name == "Club/Mace" && it.damage == "1d6+STR" })
-        assertTrue(oathItems.any { it.name == "Adventurer's Garb" && it.armorExpr == "2+DEX" })
+        // Plain clothes: no armor value and no inventory slot (Core p. 22).
+        assertTrue(oathItems.any { it.name == "Traveling Robes & Sandals" && it.category == ItemCategory.GEAR && it.slots == 0.0 })
         assertTrue(oathItems.any { it.name == "Wooden Buckler" && it.category == ItemCategory.SHIELD })
     }
 

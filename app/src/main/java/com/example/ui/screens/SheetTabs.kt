@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.compendium.CompendiumRegistry
 import com.example.data.compendium.RulesAndBoonsData
 import com.example.data.rules.DerivedHeroStats
+import com.example.data.rules.HeroCalculator
 import com.example.data.rules.WeaponActionSpec
 import com.example.model.*
 import com.example.ui.components.*
@@ -428,14 +429,19 @@ fun SpellsTabContent(
             }
         }
 
-        val matchingSpells = remember(derived.knownSchools, derived.maxUnlockedTier, showAllSchools, hero.classId, hero.subclassName) {
+        val matchingSpells = remember(
+            derived.knownSchools, derived.maxUnlockedTier, showAllSchools,
+            hero.classId, hero.subclassName, hero.level
+        ) {
+            // Oathbreaker (Dark Benediction): no True Strike, Heal or Warding Bond.
+            val banned = HeroCalculator.bannedSpellNames(hero)
             CompendiumRegistry.spells.filter { sp ->
                 if (showAllSchools) true
                 else {
                     val inSchool = sp.school in derived.knownSchools
                     val inTier = sp.tier == 0 || sp.tier <= derived.maxUnlockedTier
                     val classOk = sp.classRestriction == null || sp.classRestriction.equals(derived.heroClass?.name, ignoreCase = true)
-                    inSchool && inTier && classOk && !sp.isSecret
+                    inSchool && inTier && classOk && sp.name !in banned && !sp.isSecret
                 }
             }
         }

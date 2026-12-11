@@ -52,6 +52,7 @@ object RulesAndBoonsData {
 
     val HEROIC_REACTIONS: List<RuleEntry> = listOf(
         RuleEntry("Defend", "1 Action", "Reduce damage from any single attack by your Armor. Some damage may be unavoidable. Wearing untrained armor increases Defend cost by +1 action."),
+        RuleEntry("Deflect!", "Free (1/round)", "Instead of adding your shield's armor to your total armor as normal, you may reduce the damage of one attack by your shield's armor value for free, once per round. You can Deflect! and Defend against the same attack; the two reductions add up to body armor + shield."),
         RuleEntry("Interpose", "1 Action", "If a creature within 2 spaces would be struck, push them away and become the new target."),
         RuleEntry("Opportunity Attack", "1 Action (Disadvantage)", "Melee attack with disadvantage against an adjacent enemy that willingly moves away. Only heroes make opportunity attacks."),
         RuleEntry("Help", "1 Action", "Grant an ally advantage on a roll if you can explain how you'd help (one Help per roll).")
