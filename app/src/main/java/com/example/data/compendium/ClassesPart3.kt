@@ -755,7 +755,7 @@ val CLASSES_PART_3: List<HeroClassDef> = listOf(
             AbilityDef("Martial Arts", "Bodily Discipline", "Spend 1 action to end any non-Wound condition on yourself."),
             AbilityDef("Martial Arts", "Enduring Soul", "Each time you roll Initiative, gain Hit Dice equal to the actions on your first turn (expire with combat)."),
             AbilityDef("Martial Arts", "I Jump On His Back!", "Windstep into the space of a your-size-or-larger creature: jump on its back. Advantage on melee attacks against it; damage you avoid is dealt to it."),
-            AbilityDef("Martial Arts", "Kinetic Barrage", "Whenever you miss an attack, gain a cumulative +STR bonus to all damage (resets when you land a hit \u2014 a disciplined martial artist does not miss on purpose)."),
+            AbilityDef("Martial Arts", "Kinetic Barrage", "Whenever you miss an attack, gain a cumulative +STR bonus to all damage you deal for the rest of the encounter (a disciplined martial artist does not miss on purpose)."),
             AbilityDef("Martial Arts", "Mighty Soul", "Cannot be moved against your will. Fail a save? Gain 1 Wound to add STR to the result. Repeat any number of times."),
             AbilityDef("Martial Arts", "Quickstrike", "When you Interpose, first make an unarmed strike against the enemy for free."),
             AbilityDef("Martial Arts", "Use Momentum", "Whenever you avoid all damage from a melee attack, swap places with the attacker and choose another target in reach \u2014 they are hit instead."),

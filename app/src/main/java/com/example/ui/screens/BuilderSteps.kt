@@ -201,7 +201,7 @@ fun BuilderSkillsStep(
     onAdjustSkill: (String, Int) -> Unit
 ) {
     val p = LocalFolioPalette.current
-    val maxPts = 4 + if (draft.ancestryId == "changeling") 2 else 0
+    val maxPts = com.example.data.rules.HeroCalculator.startingSkillPoints(draft.ancestryId, draft.level)
     val used = draft.skills.values.sum()
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

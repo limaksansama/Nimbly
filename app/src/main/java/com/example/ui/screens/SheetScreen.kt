@@ -109,6 +109,7 @@ fun SheetScreen(
     var showExtraSchoolPicker by remember { mutableStateOf(false) }
     var showAddArmory by remember { mutableStateOf(false) }
     var showMoreMenu by remember { mutableStateOf(false) }
+    var showStatEditor by remember { mutableStateOf(false) }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -243,6 +244,13 @@ fun SheetScreen(
                                 onClick = {
                                     showMoreMenu = false
                                     showArmorDialog = true
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Stat Increases (Level Up)") },
+                                onClick = {
+                                    showMoreMenu = false
+                                    showStatEditor = true
                                 }
                             )
                             DropdownMenuItem(
@@ -965,6 +973,15 @@ fun SheetScreen(
             onMakeCamp = { onMakeCamp(hero, it) },
             onSafeRest = { onSafeRest(hero, it) },
             onRollLodging = { onRollLodging(hero) }
+        )
+    }
+
+    if (showStatEditor) {
+        StatIncreaseDialog(
+            hero = hero,
+            derived = derived,
+            onDismiss = { showStatEditor = false },
+            onSave = { stats -> onUpdateHero(hero.copy(stats = stats)) }
         )
     }
 

@@ -38,6 +38,36 @@ object DiceEngine {
             .filter { it.key in SUPPORTED_3D_SIDES && it.value > 0 }
             .map { (sides, count) -> "${count}d$sides" }
 
+    /**
+     * Applies the printed "High Levels" scaling of a cantrip (levels 5, 10, 15, 20).
+     * Only the first damage die changes for die-step upgrades.
+     */
+    fun scaledCantripDamage(damage: String, text: String, level: Int): String {
+        val steps = level.coerceIn(1, 20) / 5
+        if (steps <= 0 || damage.isBlank() || damage == "\u2014") return damage
+        Regex("""\+\s*(\d+)d(\d+)\s+damage every 5 levels""").find(text)?.let { m ->
+            val count = m.groupValues[1].toInt() * steps
+            return "$damage+${count}d${m.groupValues[2]}"
+        }
+        Regex("""\+\s*(\d+)d(\d+)\s+every 5 levels""").find(text)?.let { m ->
+            val count = m.groupValues[1].toInt() * steps
+            return "$damage+${count}d${m.groupValues[2]}"
+        }
+        Regex("""\+\s*(\d+)\s+damage every 5 levels""").find(text)?.let { m ->
+            return "$damage+${m.groupValues[1].toInt() * steps}"
+        }
+        if (text.contains("die step every 5 levels", ignoreCase = true) ||
+            text.contains("die size 1 step every 5 levels", ignoreCase = true)
+        ) {
+            val die = Regex("""d(\d+)""").find(damage)
+            if (die != null) {
+                val newSides = minOf(12, die.groupValues[1].toInt() + 2 * steps)
+                return damage.replaceFirst(die.value, "d$newSides")
+            }
+        }
+        return damage
+    }
+
     fun planDamageNotations(expr: String, hero: Hero? = null, netAdvantage: Int = 0): List<String> {
         val normalized = expr.trim()
         if (normalized.startsWith("d44", ignoreCase = true) ||
@@ -161,6 +191,7 @@ object DiceEngine {
         netAdvantage: Int = 0,
         vicious: Boolean = false,
         canMiss: Boolean = true,
+        canCrit: Boolean = true,
         random: Random = Random.Default,
         preRolled: Map<Int, MutableList<Int>>? = null
     ): RollResult {
@@ -213,7 +244,8 @@ object DiceEngine {
         }
 
         val isMiss = canMiss && keptValue == 1
-        val isCrit = !isMiss && keptValue == sides
+        // Core Rules: AoE and multi-target spells never miss or crit.
+        val isCrit = canCrit && !isMiss && keptValue == sides
         var total = keptValue
 
         if (isCrit) {

@@ -240,6 +240,8 @@ class NimblyRepository(
         if (newHp == 0 && "Dying" !in newConditions) newConditions += "Dying"
         if (newHp in 1..(derived.hpMax / 2) && "Bloodied" !in newConditions) newConditions += "Bloodied"
         if (newHp > derived.hpMax / 2) newConditions.remove("Bloodied")
+        if (newWounds > 0 && "Wounded" !in newConditions) newConditions += "Wounded"
+        if (newWounds == 0) newConditions.remove("Wounded")
 
         val updated = hero.copy(
             hpCur = newHp,
@@ -264,6 +266,8 @@ class NimblyRepository(
         val newConditions = hero.conditions.toMutableList()
         if (newHp > 0) newConditions.remove("Dying")
         if (newHp > derived.hpMax / 2) newConditions.remove("Bloodied")
+        if (hero.woundsCur > 0 && "Wounded" !in newConditions) newConditions += "Wounded"
+        if (hero.woundsCur == 0) newConditions.remove("Wounded")
         val updated = hero.copy(hpCur = newHp, conditions = newConditions)
         saveHero(updated)
         return updated
@@ -298,13 +302,17 @@ class NimblyRepository(
             woundsHealed += 1
         }
         if (hero.classId == "berserker" && hero.subclassName == "Path of the Mountainheart" && hero.level >= 3 && heal >= 10 && hero.woundsCur - woundsHealed > 0) {
-            woundsHealed += heal / 10
+            // Mountainous Tenacity: for every 10 HP you would recover, heal 1 Wound instead.
+            val converted = min(heal / 10, hero.woundsCur - woundsHealed)
+            woundsHealed += converted
+            heal -= converted * 10
         }
         val newHp = (hero.hpCur + heal).coerceIn(0, derived.hpMax)
         val newWounds = max(0, hero.woundsCur - woundsHealed)
         val newConditions = hero.conditions.toMutableList()
         if (newHp > 0) newConditions.remove("Dying")
         if (newHp > derived.hpMax / 2) newConditions.remove("Bloodied")
+        if (newWounds == 0) newConditions.remove("Wounded")
 
         val updated = hero.copy(
             hpCur = newHp,
@@ -384,7 +392,8 @@ class NimblyRepository(
         val derivedAfter = HeroCalculator.computeDerivedStats(leveled)
         val finalHero = leveled.copy(
             hpCur = min(derivedAfter.hpMax, hero.hpCur + gainedHp),
-            manaCur = max(hero.manaCur, derivedAfter.manaMax)
+            // Level up never refills mana; only the new maximum applies.
+            manaCur = min(hero.manaCur, derivedAfter.manaMax)
         )
         saveHero(finalHero)
         val result = RollResult(

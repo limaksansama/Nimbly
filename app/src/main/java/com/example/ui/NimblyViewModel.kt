@@ -24,6 +24,7 @@ data class BuilderDraft(
     val ancestryId: String = "human",
     val backgroundId: String = "wildone",
     val statArrayId: String = "balanced",
+    val level: Int = 1,
     val stats: HeroStats = HeroStats(2, 1, 1, 0),
     val skills: Map<String, Int> = emptyMap(),
     val useStartingGoldInsteadOfGear: Boolean = false,
@@ -139,6 +140,7 @@ class NimblyViewModel(
             ancestryId = hero.ancestryId,
             backgroundId = hero.backgroundId,
             statArrayId = hero.statArrayId,
+            level = hero.level,
             stats = hero.stats,
             skills = hero.skills,
             name = hero.name,
@@ -184,7 +186,7 @@ class NimblyViewModel(
 
     fun adjustBuilderSkill(skillKey: String, delta: Int) {
         val current = _builderDraft.value
-        val maxPts = 4 + if (current.ancestryId == "changeling") 2 else 0
+        val maxPts = HeroCalculator.startingSkillPoints(current.ancestryId, current.level)
         val used = current.skills.values.sum()
         val curVal = current.skills[skillKey] ?: 0
         val nextVal = (curVal + delta).coerceIn(0, 6)
@@ -343,7 +345,10 @@ class NimblyViewModel(
     fun adjustWounds(hero: Hero, delta: Int) {
         val derived = HeroCalculator.computeDerivedStats(hero)
         val next = (hero.woundsCur + delta).coerceIn(0, derived.woundsMax)
-        updateHero(hero.copy(woundsCur = next))
+        val conds = hero.conditions.toMutableList()
+        if (next > 0 && "Wounded" !in conds) conds += "Wounded"
+        if (next == 0) conds.remove("Wounded")
+        updateHero(hero.copy(woundsCur = next, conditions = conds))
     }
 
     fun spendHitDie(hero: Hero, isMakeCamp: Boolean, inWater: Boolean = false) {
@@ -416,7 +421,9 @@ class NimblyViewModel(
             postMessage("Not enough mana (needs $manaToSpend, have ${hero.manaCur})")
             return
         }
-        val expr = if (spell.damage == "\u2014" || spell.damage.isBlank()) null else spell.damage
+        val expr = if (spell.damage == "\u2014" || spell.damage.isBlank()) null
+        else if (spell.tier == 0) DiceEngine.scaledCantripDamage(spell.damage, spell.text, hero.level)
+        else spell.damage
         if (manaToSpend > 0) {
             val newMana = max(0, hero.manaCur - manaToSpend)
             updateHero(hero.copy(manaCur = newMana))
@@ -434,6 +441,7 @@ class NimblyViewModel(
                     netAdvantage = netAdv,
                     vicious = spell.name == "Razor Wind",
                     canMiss = canMiss,
+                    canCrit = spell.target.equals("Single", ignoreCase = true),
                     preRolled = pre
                 )
                 recordRoll(res)

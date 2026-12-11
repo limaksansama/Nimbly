@@ -203,8 +203,7 @@ object HeroCalculator {
         val armorComp = computeArmor(hero, dex, str, wil, lvl, sc, hasBoon, hasAbility)
 
         // Skills
-        val skillPointsMax = 4 + (lvl - 1) +
-            (if (hero.ancestryId == "changeling") 2 else 0) +
+        val skillPointsMax = startingSkillPoints(hero.ancestryId, lvl) +
             (if (hasBoon("Skilled")) 1 else 0)
         val skillPointsUsed = hero.skills.values.sum()
         val computedSkills = CompendiumRegistry.skills.associate { sk ->
@@ -282,10 +281,10 @@ object HeroCalculator {
         // Structured Ability Picks & Utility Picks
         val picksByList = computeAbilityPickGrants(cls, lvl, sc)
         val totalAbilityPicks = picksByList.values.sum()
-        val utilityPicks = computeUtilityPickCount(cls, lvl, hero.backgroundId, hasBoon)
+        val utilityPicks = computeUtilityPickCount(cls, lvl, sc, hero.backgroundId, hasBoon)
 
         // Inventory Slots & STR Checks
-        val slotsMax = max(1, 10 + str)
+        val slotsMax = max(1, 10 + str + (if (hero.ancestryId == "badgerfolk") 3 else 0))
         val slotsUsed = hero.items.sumOf { it.slots * max(1, it.qty) }
         val unmetStrItems = hero.items
             .filter { it.equipped && it.requiredStr != null && str < it.requiredStr }
@@ -371,6 +370,18 @@ object HeroCalculator {
             activeFeatures = activeFeatures,
             modifierSummary = modSummary
         )
+    }
+
+    /** Core Rules: 4 skill points at level 1, then +1 per level. Changeling adds 2 shifting points. */
+    fun startingSkillPoints(ancestryId: String, level: Int): Int =
+        4 + (level.coerceIn(1, 20) - 1) + (if (ancestryId == "changeling") 2 else 0)
+
+    /** Stat increases a class grants by level: key at 4/8/12/16, secondary at 5/9/13/17, 2 free at 20. */
+    fun statIncreaseSlots(level: Int): Pair<Int, Int> {
+        val lvl = level.coerceIn(1, 20)
+        val key = listOf(4, 8, 12, 16).count { lvl >= it }
+        val other = listOf(5, 9, 13, 17).count { lvl >= it } + (if (lvl >= 20) 2 else 0)
+        return key to other
     }
 
     fun actionsForInitiative(
@@ -508,7 +519,8 @@ object HeroCalculator {
         val cat = category?.lowercase() ?: return true
         return when (classId) {
             "berserker" -> false
-            "cheat", "hunter", "zephyr" -> cat == "cloth" || cat == "leather"
+            "cheat", "hunter" -> cat == "cloth" || cat == "leather"
+            "zephyr" -> false // Armor: None
             "commander" -> cat != "plate" || (subclass == "Champion of the Bulwark" && level >= 3)
             "mage", "shadowmancer" -> cat == "cloth"
             "oathsworn" -> true
@@ -677,7 +689,10 @@ object HeroCalculator {
             }
             "commander" -> {
                 if (subclass == "Spellblade" && lvl >= 3) {
+                    // Base = INT uses/Safe Rest; Master Commander (L5) refunds 1 use per
+                    // Initiative, then (2)/(3)/(4) add one use each at 9/13/17.
                     val csMax = max(1, intel) +
+                        (if (lvl >= 5) 1 else 0) +
                         (if (lvl >= 9) 1 else 0) +
                         (if (lvl >= 13) 1 else 0) +
                         (if (lvl >= 17) 1 else 0)
@@ -755,12 +770,18 @@ object HeroCalculator {
     private fun computeUtilityPickCount(
         cls: HeroClassDef?,
         lvl: Int,
+        subclass: String,
         backgroundId: String,
         hasBoon: (String) -> Boolean
     ): Int {
         var total = 0
-        cls?.utilityPickLevels?.forEach { (reqLvl, count) ->
-            if (lvl >= reqLvl) total += count
+        // The Commander's utility picks are the Spellblade's tiered spells: other
+        // Commanders spend those levels on Combat Tactics / Weapon Mastery.
+        val spellbladeOnly = cls?.id == "commander" && !(subclass == "Spellblade" && lvl >= 3)
+        if (!spellbladeOnly) {
+            cls?.utilityPickLevels?.forEach { (reqLvl, count) ->
+                if (lvl >= reqLvl) total += count
+            }
         }
         if (backgroundId == "dropout") total += 1
         if (hasBoon("Unnatural Talent")) total += 1

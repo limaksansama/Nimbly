@@ -31,7 +31,7 @@ object SpellsData {
         // ICE
         SpellDef("Ice Lance", "Ice", 0, "1", "Single", "12", "1d6", "Cold or piercing damage. On hit: Slowed. High Levels: +3 damage every 5 levels."),
         SpellDef("Snowblind", "Ice", 0, "1", "Single", "Reach 1", "1d6", "On hit: Blinded until the end of their next turn. High Levels: +3 damage every 5 levels."),
-        SpellDef("Frost Shield", "Ice", 1, "1", "Self", "\u2014", "2\u00d7KEY temp HP", "Reaction: when attacked, gain 2\u00d7KEY temp HP and Defend for free. The ice melts and these temp HP are lost at the start of your next turn.", "+2\u00d7KEY temp HP"),
+        SpellDef("Frost Shield", "Ice", 1, "1", "Self", "\u2014", "\u2014", "Reaction: when attacked, gain 2\u00d7KEY temp HP and Defend for free. The ice melts and these temp HP are lost at the start of your next turn.", "+2\u00d7KEY temp HP"),
         SpellDef("Shatter", "Ice", 2, "2", "Single", "12", "3d6", "If any die rolls the max against a Hampered target, this counts as a crit. On crit: +20 damage. Hampered = actions/movement reduced.", "Increase ANY die by 1. +5 damage on crit."),
         SpellDef("Cryosleep", "Ice", 3, "2", "AoE", "Reach 12", "\u2014", "Creatures in a 2\u00d72 area within Reach are Dazed. On a failed STR save, they fall asleep instead, becoming Incapacitated until their next two turns pass, damaged, or woken.", "+1 area, +1 turn asleep"),
         SpellDef("Rimeblades", "Ice", 4, "3", "AoE", "Reach 12", "2d6/space", "Concentration: up to 1 minute. Conjure icy spikes in 5 contiguous spaces within Reach; difficult terrain. Creatures entering or inside suffer 2d6 damage per space touched.", "+1 space, +1 damage"),

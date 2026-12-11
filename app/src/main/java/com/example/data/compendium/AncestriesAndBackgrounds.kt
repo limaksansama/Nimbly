@@ -66,6 +66,11 @@ object AncestriesAndBackgrounds {
             AncestryTrait("Hollow Bones", "Fly Speed while wearing armor no heavier than Leather. Crits against you are Vicious (attacker rolls 1 additional die). Forced movement moves you twice as far.")
         ),
         AncestryDef(
+            "badgerfolk", "Badgerfolk", "Medium", true, null,
+            "Their gentle demeanor and fondness for a good cup of tea at lunchtime betrays their innate strength. Badgerfolk know full well how to use their size to their opponent's dismay.",
+            AncestryTrait("Rotund", "When you attack in melee, add LVL to the damage of that attack, 1/encounter. +3 inventory slots.")
+        ),
+        AncestryDef(
             "celestial", "Celestial", "Medium", true, "Celestial",
             "Descendants of divine beings, carrying an aura of nobility and grace \u2014 standing strong where others falter.",
             AncestryTrait("Highborn", "Your disadvantaged save is Neutral instead.")

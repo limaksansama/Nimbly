@@ -13,7 +13,7 @@ Native **Android (Kotlin + Jetpack Compose + Material 3 + Room)** character foli
   - Hero portraits picked via Android Photo Picker (`PickVisualMedia`) and cached privately inside app storage.
   - Full single-hero and roster JSON import/export via Android Storage Access Framework (SAF).
 - **Full Compendium & GM Guide Additions**:
-  - 11 Classes (L1–L20 progression), 25 Subclasses, 24 Ancestries, 24 Backgrounds, 67 Spells (including 10 GM Guide Secret Spells), 18 Utility Spells, Armory & 27 Magic Items, Boons, Chaos Table (1–20), Lodging (1d8), and 5e/Monster quick rules.
+  - 11 Classes (L1–L20 progression), 26 Subclasses (22 chosen + 4 story), 25 Ancestries, 24 Backgrounds, 86 Spells (including 10 GM Guide Secret Spells), 18 Utility Spells, Armory & 27 Magic Items, Boons, Chaos Table (1–20), Lodging (1d8), and 5e/Monster quick rules.
 
 ## Attribution
 Nimbly is an independent product published under the Nimble 3rd Party Creator License. Nimble © Nimble Co. This free app is not affiliated with or endorsed by Nimble Co.

@@ -22,6 +22,7 @@ object RulesAndBoonsData {
     val CONDITIONS: List<ConditionDef> = listOf(
         ConditionDef("Blinded", "Can't see. Attacks against you have advantage; your attacks have disadvantage."),
         ConditionDef("Bloodied", "At half HP or less."),
+        ConditionDef("Wounded", "Has any Wounds (a hero is dead at 6 Wounds)."),
         ConditionDef("Charmed", "Sees the charmer as an ally; charmer has advantage on social interactions."),
         ConditionDef("Charged", "Minor \u2014 some lightning abilities have extra effects against Charged targets. Gain it for 1 minute when you take lightning damage."),
         ConditionDef("Dazed", "Heroes: lose 1 action. Monsters: one less action on their next turn."),

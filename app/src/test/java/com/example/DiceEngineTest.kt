@@ -52,6 +52,31 @@ class DiceEngineTest {
     }
 
     @Test
+    fun cantripHighLevelScalingFollowsTheBook() {
+        // Flame Dart: +5 damage every 5 levels.
+        assertEquals(
+            "1d10+10",
+            DiceEngine.scaledCantripDamage("1d10", "High Levels: +5 damage every 5 levels.", 10)
+        )
+        // Shadow Blast: +1d12 every 5 levels.
+        assertEquals(
+            "1d12+KEY+2d12",
+            DiceEngine.scaledCantripDamage("1d12+KEY", "High Levels: +1d12 every 5 levels", 10)
+        )
+        // Entice: increment the die size 1 step every 5 levels (d4 to d12 max).
+        assertEquals(
+            "1d6",
+            DiceEngine.scaledCantripDamage("1d4", "High Levels: +1 die step every 5 levels (d6, d8, d10, d12).", 5)
+        )
+        assertEquals(
+            "1d10",
+            DiceEngine.scaledCantripDamage("1d4", "High Levels: +1 die step every 5 levels (d6, d8, d10, d12).", 15)
+        )
+        // Below level 5 nothing changes.
+        assertEquals("1d10", DiceEngine.scaledCantripDamage("1d10", "High Levels: +5 damage every 5 levels.", 4))
+    }
+
+    @Test
     fun doubleDigitD66CalculatesTensAndOnesCorrectly() {
         val fakeRandom = object : Random() {
             private val seq = ArrayDeque(listOf(4, 2))

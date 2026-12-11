@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -14,6 +17,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.data.compendium.CompendiumRegistry
 import com.example.data.rules.ArmorComputation
+import com.example.data.rules.HeroCalculator
 import com.example.data.rules.DerivedHeroStats
 import com.example.model.*
 import com.example.ui.components.*
@@ -339,6 +343,68 @@ fun AbilityPickerDialog(
                     onDismiss()
                 }
             ) { Text("Save") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, shape = com.example.ui.theme.FolioButtonShape) { Text("Cancel") }
+        }
+    )
+}
+
+@Composable
+fun StatIncreaseDialog(
+    hero: Hero,
+    derived: DerivedHeroStats,
+    onDismiss: () -> Unit,
+    onSave: (HeroStats) -> Unit
+) {
+    val p = LocalFolioPalette.current
+    var stats by remember(hero.id) { mutableStateOf(hero.stats) }
+    val keyStats = derived.heroClass?.keyStats ?: emptyList()
+    val (keySlots, otherSlots) = HeroCalculator.statIncreaseSlots(derived.level)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = com.example.ui.theme.FolioCardShape,
+        containerColor = p.paperElevated,
+        title = { Text("Stat Increases") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "Your class grants +$keySlots to a key stat " +
+                        "(${keyStats.joinToString("/") { it.name }}) at levels 4, 8, 12, 16, and " +
+                        "+$otherSlots to any other stat at levels 5, 9, 13, 17 (plus 2 free at level 20).",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = p.inkSecondary
+                )
+                StatKey.entries.forEach { st ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            st.fullName,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = p.ink,
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(
+                            onClick = { stats = stats.withStat(st, (stats[st] - 1).coerceAtLeast(-5)) },
+                            modifier = Modifier.testTag("stat_minus_${st.name.lowercase()}")
+                        ) { Icon(Icons.Filled.Remove, contentDescription = "Decrease ${st.fullName}") }
+                        Text(formatSigned(stats[st]), style = MaterialTheme.typography.titleMedium, color = p.ink)
+                        IconButton(
+                            onClick = { stats = stats.withStat(st, (stats[st] + 1).coerceAtMost(20)) },
+                            modifier = Modifier.testTag("stat_plus_${st.name.lowercase()}")
+                        ) { Icon(Icons.Filled.Add, contentDescription = "Increase ${st.fullName}") }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            FolioButton(onClick = {
+                onSave(stats)
+                onDismiss()
+            }) { Text("Save") }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, shape = com.example.ui.theme.FolioButtonShape) { Text("Cancel") }

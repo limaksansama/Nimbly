@@ -4,7 +4,7 @@ Everything is stored on the device. The app has no internet permission at all: n
 
 FEATURES
 
-* Hero builder: 24 ancestries, 24 backgrounds, 11 classes with all their subclasses, stat arrays, starting gear and gold, and level-by-level progression.
+* Hero builder: 25 ancestries, 24 backgrounds, 11 classes with all their subclasses, stat arrays, starting gear and gold, and level-by-level progression.
 * Live folio: current hit points, wounds, mana or class resource, armor, weapons and inventory, ability picks, and the full list of class features unlocked at your level.
 * Rules-accurate dice engine: exploding primary die on a maximum roll, natural 1 misses, Vicious criticals, d44/d66/d88 dice, initiative and action tiers (under 10 gives one action, 10 to 19 gives two, 20 and above gives three).
 * 3D dice animation for rolls, with a plain result list when the device cannot render it.
