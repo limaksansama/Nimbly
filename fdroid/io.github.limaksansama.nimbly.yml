@@ -27,6 +27,13 @@ AntiFeatures:
   - NonFreeAssets
 
 Builds:
+  - versionName: 1.0.30
+    versionCode: 30
+    commit: v1.0.30
+    gradle:
+      - assembleRelease
+    scandelete:
+      - nimble-companion
   - versionName: 1.0.28
     versionCode: 28
     commit: v1.0.28
@@ -37,5 +44,5 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
-CurrentVersion: 1.0.28
-CurrentVersionCode: 28
+CurrentVersion: 1.0.30
+CurrentVersionCode: 30

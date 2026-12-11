@@ -1,0 +1,13 @@
+Every rule checked against the online Nimblenomicon.
+
+* Badgerfolk is now in the ancestry list, with its +3 inventory slots.
+* The Wounded condition exists, and it follows the wound counter.
+* Cantrips grow at levels 5, 10, 15 and 20: more damage, more dice or a bigger die.
+* The Spellblade gets the Master Commander extra Coordinated Strike use.
+* Frost Shield no longer offers a damage roll for its temp HP.
+* Area and multi-target spells can no longer miss or crit.
+* A level up no longer refills mana, and Mountainheart turns 10 HP into 1 Wound.
+* Zephyr is untrained in armor, and Oathsworn starts with a Mace.
+* Skill points follow the level, and Changelings get their 2 extra points.
+* Every class, subclass, background and spell shows its own rulebook text.
+* Android backup is off.
